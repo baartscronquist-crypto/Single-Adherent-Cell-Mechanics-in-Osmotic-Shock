@@ -5,7 +5,7 @@ Python port of the computational model from:
 > **"Osmotic Pressure-Driven Cell Migration: A Multiscale Model of
 > Mechanochemical Coupling"**  
 > *Biophysical Journal*, under revision (BIOPHYSICAL-JOURNAL-S-26-00314)  
-> First author: Shiny (沈)
+> First author: Jiarui Gan (甘嘉瑞 https://www.researchgate.net/profile/Jiarui-Gan-3)
 
 ## Overview
 
