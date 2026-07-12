@@ -1,17 +1,51 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass, field, fields
+from typing import Any, Mapping
 
 import numpy as np
+
+
+@dataclass(frozen=True)
+class ModelParameterSet:
+    """Named scientific parameter set used to reproduce a manuscript scenario."""
+
+    name: str
+    rho_0: float = 2e16
+    E_SF: float = 1e4
+    lambda_sf: float = 0.95
+    Em: float = 1230.0
+    v_max: float = 500e-9
+    active_strain_scale: float = 1.0
+    active_strain_mode: str = "dynamic"
+    mu: float = 0.5
+    hypotonic_final_fraction: float = 0.33
+    hypotonic_k: float = 0.07
+    hypotonic_t0: float = 0.0
+    hypertonic_final_fraction: float = 1.2
+    hypertonic_k: float = 0.08
+    hypertonic_t0: float = 50.0
+
+
+MODEL_PARAMETER_SETS: dict[str, ModelParameterSet] = {
+    "bm": ModelParameterSet(name="bm"),
+    # Historical MATLAB recovery scripts used this set. Keep it named so new
+    # scripts do not need loose constants at the top of the file.
+    "em_recovery_matlab": ModelParameterSet(
+        name="em_recovery_matlab",
+        rho_0=3e15,
+        lambda_sf=0.96,
+    ),
+}
 
 
 @dataclass
 class Params:
     """MATLAB-style parameter container with attribute access."""
 
+    parameter_set_name: str = "bm"
     d0: float = 0.5e-6
-    Em: float = 4000.0
+    Em: float = 1230.0
     sigma_a: float = -100.0
     sigma_s: float = 3000.0
     sigma_c: float = 1000.0
@@ -45,6 +79,8 @@ class Params:
     rho: float = 2e16
     lambda_: float = 0.95
     v_max: float = 500e-9
+    active_strain_scale: float = 1.0
+    active_strain_mode: str = "dynamic"
     enable_live_plot: bool = True
     plot_update_skip: int = 10
     kD: float = 3e4
@@ -52,6 +88,12 @@ class Params:
     A0: float = 0.0
     k: float = 0.0
     k_off_0: float = 0.0
+    hypotonic_final_fraction: float = 0.33
+    hypotonic_k: float = 0.07
+    hypotonic_t0: float = 0.0
+    hypertonic_final_fraction: float = 1.2
+    hypertonic_k: float = 0.08
+    hypertonic_t0: float = 50.0
     hypotonic: dict[str, float] = field(default_factory=dict)
     hypertonic: dict[str, float] = field(default_factory=dict)
 
@@ -83,15 +125,48 @@ class Params:
         return out
 
 
-def setup_parameters_2d(
-    rho_initial: float = 2e16,
-    E_SF_fixed: float = 1e4,
-    lambda_sf_fixed: float = 0.95,
-    Em_fixed: float = 1230.0,
-) -> Params:
-    """Port of setup_parameters_2D.m using the BM run parameters."""
+PARAMETER_ALIASES = {
+    "rho_initial": "rho_0",
+    "rho": "rho_0",
+    "E_SF_fixed": "E_SF",
+    "lambda_sf_fixed": "lambda_sf",
+    "lambda": "lambda_sf",
+    "Em_fixed": "Em",
+    "hypotonic_rate": "hypotonic_k",
+    "hypertonic_rate": "hypertonic_k",
+}
 
-    params = Params()
+
+def get_parameter_set(parameter_set: str | ModelParameterSet) -> ModelParameterSet:
+    if isinstance(parameter_set, ModelParameterSet):
+        return parameter_set
+    try:
+        return MODEL_PARAMETER_SETS[parameter_set]
+    except KeyError as exc:
+        valid = ", ".join(sorted(MODEL_PARAMETER_SETS))
+        raise KeyError(f"Unknown parameter set {parameter_set!r}. Valid sets: {valid}") from exc
+
+
+def apply_parameter_overrides(params: Params, overrides: Mapping[str, Any] | None) -> Params:
+    """Apply named overrides before derived parameters are finalized."""
+
+    if not overrides:
+        return params
+    valid_fields = {field_info.name for field_info in fields(Params)}
+    for raw_key, value in overrides.items():
+        key = PARAMETER_ALIASES.get(raw_key, raw_key)
+        if key not in valid_fields:
+            raise KeyError(f"Unknown model parameter override: {raw_key!r}")
+        if key in {"parameter_set_name", "active_strain_mode"}:
+            setattr(params, key, str(value))
+        else:
+            setattr(params, key, float(value))
+    return params
+
+
+def finalize_parameters(params: Params) -> Params:
+    """Refresh derived parameters and osmotic protocols after any override."""
+
     params.A0 = 4.0 * np.pi * params.R0**2
 
     ks = 4.0 * np.pi * params.Rc * params.E / (
@@ -100,22 +175,56 @@ def setup_parameters_2d(
     params.k = (params.kb * ks) / (params.kb + ks)
     params.k_off_0 = params.k1_0 + params.k2_0
 
-    params.rho_0 = float(rho_initial)
-    params.E_SF = float(E_SF_fixed)
-    params.lambda_sf = float(lambda_sf_fixed)
-    params.lambda_ = float(lambda_sf_fixed)
-    params.Em = float(Em_fixed)
+    params.lambda_ = float(params.lambda_sf)
     params.K = params.Em / (2.0 * (1.0 - params.mu))
     params.rho = params.rho_0
 
     params.hypotonic = {
-        "pai_final": params.pai_out0 * 0.33,
-        "k": 0.07,
-        "t0": 0.0,
+        "pai_final": params.pai_out0 * params.hypotonic_final_fraction,
+        "k": params.hypotonic_k,
+        "t0": params.hypotonic_t0,
     }
     params.hypertonic = {
-        "pai_final": params.pai_out0 * 1.2,
-        "k": 0.08,
-        "t0": 50.0,
+        "pai_final": params.pai_out0 * params.hypertonic_final_fraction,
+        "k": params.hypertonic_k,
+        "t0": params.hypertonic_t0,
     }
     return params
+
+
+def _apply_model_parameter_set(params: Params, parameter_set: ModelParameterSet) -> Params:
+    params.parameter_set_name = parameter_set.name
+    for field_info in fields(ModelParameterSet):
+        if field_info.name == "name":
+            continue
+        setattr(params, field_info.name, getattr(parameter_set, field_info.name))
+    return params
+
+
+def setup_parameters_2d(
+    rho_initial: float | None = None,
+    E_SF_fixed: float | None = None,
+    lambda_sf_fixed: float | None = None,
+    Em_fixed: float | None = None,
+    *,
+    parameter_set: str | ModelParameterSet = "bm",
+    overrides: Mapping[str, Any] | None = None,
+) -> Params:
+    """Port of setup_parameters_2D.m using the BM run parameters."""
+
+    params = Params()
+    _apply_model_parameter_set(params, get_parameter_set(parameter_set))
+
+    legacy_overrides = {
+        key: value
+        for key, value in {
+            "rho_initial": rho_initial,
+            "E_SF_fixed": E_SF_fixed,
+            "lambda_sf_fixed": lambda_sf_fixed,
+            "Em_fixed": Em_fixed,
+        }.items()
+        if value is not None
+    }
+    apply_parameter_overrides(params, legacy_overrides)
+    apply_parameter_overrides(params, overrides)
+    return finalize_parameters(params)

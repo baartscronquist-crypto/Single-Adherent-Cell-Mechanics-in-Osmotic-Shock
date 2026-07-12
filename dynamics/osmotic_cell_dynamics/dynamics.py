@@ -4,6 +4,7 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any, Mapping
 
 import numpy as np
 from scipy.io import savemat
@@ -69,15 +70,17 @@ def build_initial_conditions(params: Params, sigma_t_init: float) -> InitialCond
 
 
 def prepare_default_run_parameters(
-    rho_initial: float = 2e16,
-    Em_fixed: float = 1230.0,
-    E_SF_fixed: float = 1e4,
-    lambda_sf_fixed: float = 0.95,
+    *,
+    parameter_set: str = "bm",
+    parameter_overrides: Mapping[str, Any] | None = None,
     time_total: float | None = None,
     dt: float | None = None,
     quadrature_order: int | None = None,
 ) -> tuple[Params, InitialConditions, dict[str, object]]:
-    params = setup_parameters_2d(rho_initial, E_SF_fixed, lambda_sf_fixed, Em_fixed)
+    params = setup_parameters_2d(
+        parameter_set=parameter_set,
+        overrides=parameter_overrides,
+    )
     if time_total is not None:
         params.time_total = float(time_total)
     if dt is not None:
@@ -216,6 +219,8 @@ def run_dynamics_simulation(
     *,
     cases: tuple[str, ...] = ("hypotonic",),
     output_dir: str | Path | None = None,
+    parameter_set: str = "bm",
+    parameter_overrides: Mapping[str, Any] | None = None,
     time_total: float | None = None,
     dt: float | None = None,
     quadrature_order: int | None = None,
@@ -223,6 +228,8 @@ def run_dynamics_simulation(
 ) -> RunArtifacts:
     print("--- Starting osmotic dynamics simulation ---")
     params, initial_conditions, diagnostics = prepare_default_run_parameters(
+        parameter_set=parameter_set,
+        parameter_overrides=parameter_overrides,
         time_total=time_total,
         dt=dt,
         quadrature_order=quadrature_order,

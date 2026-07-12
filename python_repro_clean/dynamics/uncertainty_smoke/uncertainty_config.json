@@ -1,0 +1,61 @@
+{
+  "parameter_set": "bm",
+  "case": "hypotonic",
+  "time_total": 1.0,
+  "dt": 0.05,
+  "quadrature_order": 8,
+  "n_samples": 2,
+  "seed": 20260614,
+  "ranges": {
+    "v_max": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "active_strain_scale": {
+      "mode": "uniform_absolute",
+      "low": 0.6,
+      "high": 1.4
+    },
+    "lambda_sf": {
+      "mode": "uniform_absolute",
+      "low": 0.93,
+      "high": 0.97
+    },
+    "rho_0": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "alpha": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "beta": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "gamma": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "hypotonic_k": {
+      "mode": "log_relative",
+      "low": 0.5,
+      "high": 2.0
+    },
+    "hypotonic_final_fraction": {
+      "mode": "uniform_absolute",
+      "low": 0.25,
+      "high": 0.45
+    },
+    "mu": {
+      "mode": "uniform_absolute",
+      "low": 0.45,
+      "high": 0.5
+    }
+  }
+}

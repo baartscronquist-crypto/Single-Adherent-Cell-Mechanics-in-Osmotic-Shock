@@ -1,0 +1,29 @@
+section,quantity,value,description,metric,n,mean,std,q05,q50,q95
+reliability,attempted_samples,10,number of parameter draws attempted,,,,,,,
+reliability,failed_runs,0,model runs that failed numerically before branch filtering,,,,,,,
+reliability,rejected_runs,0,successful model runs rejected by branch criteria,,,,,,,
+reliability,retained_samples,10,parameter sets included in uncertainty statistics,,,,,,,
+reliability,median_drop,0.35287795495175084,median of per-set drop_i,,,,,,,
+reliability,q05_min_T,0.25888884669934104,5th percentile of per-set Tmin,,,,,,,
+reliability,q95_min_T,0.8477025882995337,95th percentile of per-set Tmin,,,,,,,
+reliability,q05_drop,0.1522974117004662,5th percentile of per-set drop_i,,,,,,,
+reliability,q95_drop,0.7411111533006588,95th percentile of per-set drop_i,,,,,,,
+reliability,median_max_T,1.0360699652779675,median of per-set Tmax,,,,,,,
+reliability,q05_max_T,1.0100614348689625,5th percentile of per-set Tmax,,,,,,,
+reliability,q95_max_T,1.0589293197350473,95th percentile of per-set Tmax,,,,,,,
+reliability,median_final_T,0.6471220450482491,median of per-set final T,,,,,,,
+reliability,q05_final_T,0.25888884669934104,5th percentile of per-set final T,,,,,,,
+reliability,q95_final_T,0.8477025882995337,95th percentile of per-set final T,,,,,,,
+reliability,proportion_min_T_gt_1,0.0,fraction with Tmin > 1,,,,,,,
+reliability,proportion_max_T_gt_1,0.8,fraction with Tmax > 1,,,,,,,
+reliability,proportion_final_T_gt_1,0.0,fraction with final T > 1,,,,,,,
+reliability,proportion_drop_negative,0.0,fraction with negative drop,,,,,,,
+metric_quantiles,,,,min_edge_traction_norm,8,0.6077064304937747,0.23431470402387347,0.25888884669934104,0.6471220450482491,0.8477025882995337
+metric_quantiles,,,,early_min_edge_traction_norm,8,0.6077064304937747,0.23431470402387347,0.25888884669934104,0.6471220450482491,0.8477025882995337
+metric_quantiles,,,,early_drop_fraction,8,0.39229356950622535,0.23431470402387347,0.1522974117004662,0.35287795495175084,0.7411111533006588
+metric_quantiles,,,,time_to_min_edge_traction_s,8,4.99,0.0,4.99,4.99,4.99
+metric_quantiles,,,,max_edge_traction_norm,8,1.0341202403336516,0.019738753935966732,1.0100614348689625,1.0360699652779675,1.0589293197350473
+metric_quantiles,,,,final_edge_traction_norm,8,0.6077064304937747,0.23431470402387347,0.25888884669934104,0.6471220450482491,0.8477025882995337
+metric_quantiles,,,,peak_edge_velocity_um_s,10,1.3312771001390915,2.384091359797428,0.11561852523757697,0.3752189867885248,5.728925381421139
+metric_quantiles,,,,min_active_strain,10,-0.04333889564479334,0.014912791728364587,-0.061843494457041896,-0.04358510589968974,-0.025411402520211745
+metric_quantiles,,,,max_active_strain,10,-0.019874697900631542,0.017299922682592648,-0.048081302655857285,-0.01938604390220396,-1.5234616742731986e-10

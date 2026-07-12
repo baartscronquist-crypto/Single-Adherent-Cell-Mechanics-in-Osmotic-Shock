@@ -1,43 +1,112 @@
-# Osmotic Cell Dynamics — Python Reference Implementation
+# Single Adherent Cell Mechanics in Osmotic Shock
 
-Python port of the computational model from:
+This repository contains the computational code, processed data, figure-generation scripts, and final revision outputs associated with the manuscript:
 
-> **"Osmotic Pressure-Driven Cell Migration: A Multiscale Model of
-> Mechanochemical Coupling"**  
-> *Biophysical Journal*, under revision (BIOPHYSICAL-JOURNAL-S-26-00314)  
-> First author: Jiarui Gan (甘嘉瑞 https://www.researchgate.net/profile/Jiarui-Gan-3)
+> Kinematically-Dominated Regime Shapes Cell Traction Force Dynamics under Osmotic Shock
 
-## Overview
+The repository is organized to match the Data Availability statement in the current revised manuscript. Raw microscopy and traction-force datasets are not included here; they are available from the corresponding authors upon reasonable request. Processed experimental data used for model--experiment comparison are included where redistribution is appropriate.
 
-This repository contains the **core simulation engine** and **phase-diagram
-tools** for studying how osmotic pressure couples with cortical tension and
-stress-fibre mechanics to drive cell adhesion and migration.
-
-### Modules
+## Repository contents
 
 ```text
-dynamics/osmotic_cell_dynamics/    Core engine: parameters, Bessel mechanics,
-                                   geometry, solvers, energy functions, plotting
+dynamics/
+  Current Python model package used for the revised calculations.
 
-phase_diagrams/bwr_1to1.py        η–v* traction phase diagram (1:1 port of the
-                                   MATLAB BWR phase-diagram script)
-phase_diagrams/output/            Generated phase diagrams and CSV data
+python_repro_clean/
+  Snapshot of the local Python implementation and processed input data used for the final manuscript figures and supplementary controls.
+
+phase_diagrams/
+  Phase-diagram script and generated CSV/PNG outputs from the earlier public release.
+
+temp_sensitivity_uncertainty_bj5_no_reject/
+  Base sensitivity/uncertainty runner used by the final logistic-protocol recalculation.
+
+temp_sensitivity_uncertainty_logistic_protocol/
+  Final focused hypotonic sensitivity/uncertainty workflow and raw outputs.
+
+paper_reproducibility/
+  Final submission provenance package: TeX snapshots, figure-generation scripts, processed data, final cited figure files, and the final SI panels.
 ```
 
-## Quick Start
+## Python environment
+
+Install the minimal Python dependencies with:
 
 ```bash
-pip install numpy scipy matplotlib
-
-# Run the BWR phase diagram
-python phase_diagrams/bwr_1to1.py --em 1230 --dt 0.10 --n-points 80
-
-# Or from Python
-from dynamics.osmotic_cell_dynamics import setup_parameters_2d, solve_reference_state
-params = setup_parameters_2d(rho_initial=2e16, E_SF_fixed=1e4,
-                              lambda_sf_fixed=0.95, Em_fixed=1230.0)
+python -m pip install -r requirements.txt
 ```
+
+The final sensitivity/uncertainty recalculation was run with Python and the packages listed in `requirements.txt`. The calculation uses the manuscript logistic osmotic-shock protocol:
+
+```text
+S(t; tau) = 1 / (1 + exp[-12/tau * (t - tau/2)])
+Pi_out(t) = Pi0 + (Pi_target - Pi0) * S(t; tau)
+```
+
+## Final focused sensitivity/uncertainty run
+
+The final Supplementary Information sensitivity/uncertainty panels correspond to:
+
+```text
+temp_sensitivity_uncertainty_logistic_protocol/
+  bj5_hypotonic_logistic_tau15_25_window5_no_rho0_config.json
+  outputs/hypotonic_tau15_25_window5_no_rho0_dt001_n10_sens3_run2/
+```
+
+The focused scan varies:
+
+```text
+v_p:                         2.5e-7, 5e-7, 1e-6
+epsilon_a(0):                0.01, 0.05, 0.09
+tau:                         15, 20, 25 s
+Pi_target_bar:               0.33, 0.45, 0.58
+dt:                          0.01 s
+uncertainty attempted sets:  10
+failed runs:                 0
+rejected runs:               0
+retained sets:               10
+```
+
+Some metric quantiles in `uncertainty_summary.csv` use fewer than 10 finite values for individual metrics, as recorded in the `n` column of that file.
+
+The relative span used for the sensitivity ranking is:
+
+```text
+(max(metric across sampled values) - min(metric across sampled values)) / max(abs(reference_metric), 1e-12)
+```
+
+## Key provenance files
+
+```text
+paper_reproducibility/current_submission_tex/
+  manuscript_revised_clean.tex
+  supplement_revised_clean.tex
+  MANU_CLEAN_BJ_template.tex
+
+paper_reproducibility/final_submission_figures/
+  Figure files actually referenced by the current clean manuscript and SI.
+
+paper_reproducibility/processed_data/
+  Processed Fig. 7 model--experiment CSV files and SI control CSV files.
+
+paper_reproducibility/figure_generation/
+  Figure-generation scripts copied from the current final submission package.
+
+paper_reproducibility/sensitivity_uncertainty_final_panels/
+  Final PNG panels used in the Supplementary Information for the focused sensitivity and uncertainty analysis.
+```
+
+## Re-running the focused sensitivity/uncertainty workflow
+
+From the repository root:
+
+```bash
+python temp_sensitivity_uncertainty_logistic_protocol/run_logistic_hypotonic_no_rho0.py --config temp_sensitivity_uncertainty_logistic_protocol/bj5_hypotonic_logistic_tau15_25_window5_no_rho0_config.json
+```
+
+This command writes outputs under the directory specified in the JSON config. The committed CSV files are the outputs used for the current SI panels.
 
 ## License
 
-MIT — see the paper for the scientific model.
+The code is distributed under the MIT license. See `LICENSE`.
+

@@ -42,8 +42,22 @@ def _lambda_b(params: Params) -> float:
     return math.sqrt(numerator / denominator)
 
 
-def _dynamic_eps0(v_edge: float, params: Params) -> float:
-    eps0_max = params.lambda_value - 1.0
+def active_strain(v_edge: float, params: Params, *, dynamic: bool = True) -> float:
+    """Active stress-fiber strain used by the Bessel mechanics.
+
+    ``lambda_sf`` sets the baseline active strain through ``lambda_sf - 1``.
+    ``active_strain_scale`` is a dimensionless analysis knob used for
+    sensitivity tests without changing the manuscript parameter itself.
+    """
+
+    eps0_max = (params.lambda_value - 1.0) * params.active_strain_scale
+    mode = params.active_strain_mode.lower()
+    if mode == "off":
+        return 0.0
+    if not dynamic or mode == "constant":
+        return eps0_max
+    if mode != "dynamic":
+        raise ValueError(f"Unknown active_strain_mode: {params.active_strain_mode!r}")
     if params.v_max > 0.0:
         return eps0_max * (1.0 - math.tanh(v_edge / params.v_max))
     return eps0_max
@@ -66,7 +80,7 @@ def _local_mechanics(
         return z, z, z, z, z
 
     nu = params.nu_SF
-    eps0 = _dynamic_eps0(v_edge, params) if dynamic else params.lambda_value - 1.0
+    eps0 = active_strain(v_edge, params, dynamic=dynamic)
     xi = r / lambda_B
     I0_xi_scaled = special.ive(0, xi)
     I1_xi_scaled = special.ive(1, xi)

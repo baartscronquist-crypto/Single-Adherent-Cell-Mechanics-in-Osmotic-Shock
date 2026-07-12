@@ -1,0 +1,17 @@
+\begin{tabular}{llllllll}
+\hline
+Parameter & Reference value & Sensitivity scan range & Sensitivity sampled values & Uncertainty sampling range & Sampling distribution & Included? & Reason \\
+\hline
+$v\_p$ & 5e-07 & 2.5e-07--1e-06 & 2.5e-07, 5e-07, 1e-06 & [0.5, 2.0] & uniform\_relative & Yes & edge-velocity scale \\
+$\varepsilon\_a(0)$ & 0.05 & 0.01--0.09 & 0.01, 0.05, 0.09 & [0.01, 0.09] & uniform\_absolute & Yes & active-strain amplitude implemented through lambda\_sf = 1 - epsilon\_a(0) \\
+$\tau$ & 20 & 15--25 & 15, 20, 25 & [15.0, 25.0] & uniform\_absolute & Yes & shock duration in the manuscript logistic protocol \\
+$\overline{\Pi}\_{\mathrm{target}}$ & 0.45 & 0.33--0.58 & 0.33, 0.45, 0.58 & [0.33, 0.58] & uniform\_absolute & Yes & hypotonic osmotic amplitude \\
+rho\_0 & 2e+16 & excluded & excluded & excluded & excluded & No & Fixed at baseline in this no-rho0 recalculation. \\
+alpha & 2.5e-10 & excluded & excluded & excluded & excluded & No & Not part of the current focused sensitivity parameter set. \\
+beta & 5e-11 & excluded & excluded & excluded & excluded & No & Not part of the current focused sensitivity parameter set. \\
+gamma & 1e-16 & excluded & excluded & excluded & excluded & No & Excluded by user instruction. \\
+Em & 1230.0 & excluded & excluded & excluded & excluded & No & Cortical modulus is handled separately in stiffness comparisons. \\
+mu & 0.5 & excluded & excluded & excluded & excluded & No & Poisson-ratio effects are handled separately in elastic controls. \\
+nu\_SF & 0.3 & excluded & excluded & excluded & excluded & No & Poisson-ratio effects are handled separately in elastic controls. \\
+\hline
+\end{tabular}
