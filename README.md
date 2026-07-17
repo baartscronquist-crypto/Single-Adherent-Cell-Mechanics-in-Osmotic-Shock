@@ -1,10 +1,12 @@
-# Single Adherent Cell Mechanics in Osmotic Shock
+# Osmotic Cell Traction Dynamics -- Python Reference Implementation
 
-This repository contains the minimal reproducibility package for the revised manuscript:
+Python implementation and processed-data package for the manuscript:
 
-**A mechano-osmotic feedback couples cell volume to the rate of cell deformation**
+> **Kinematically-Dominated Regime Shapes Cell Traction Force Dynamics under Osmotic Shock**  
+> Jiarui Gan, Xiapeng Wang, Wenjie Wu, Qingchuan Zhang, Shubo Zhang, and Shangquan Wu  
+> *Biophysical Journal*, revised manuscript.
 
-The package is intentionally limited to the code, processed data, parameter files, and final figure outputs that correspond to the current revised manuscript and Supplementary Information. Exploratory runs, intermediate files, internal logs, draft TeX files, and obsolete analyses are not included.
+The code implements a mechanics-based model for adherent cells under osmotic shock. It couples transmembrane water transport, cortical and stress-fiber mechanics, edge kinematics, and adhesion-mediated force transmission to calculate dynamic edge traction force. The repository also provides the processed experimental traces, simulation outputs, parameter files, and figure-generation scripts used for the model-experiment comparisons and Supplementary Information analyses in the revised submission.
 
 ## Repository Layout
 
@@ -34,6 +36,8 @@ docs/
   data_dictionary.md
   reproduction_notes.md
 ```
+
+The repository is organized to match the Data Availability statement in the revised manuscript. Raw microscopy and traction-force datasets are available from the corresponding authors upon reasonable request; processed traces used for the included model-experiment comparisons are provided here.
 
 ## Quick Start
 
@@ -73,8 +77,6 @@ The final focused perturbation set is:
 
 The final focused analysis excludes `rho_0`, `gamma`, `E_m`, and the Poisson-ratio controls. Poisson-ratio effects are provided separately in `data/processed_simulation/poisson_ratio_traction_control.csv`.
 
-## Notes on Scope
-
-This repository matches the current revised manuscript and SI. Previous exploratory sensitivity folders and intermediate run records have been removed because they are not part of the current clean submission.
+## Additional Notes
 
 See `docs/data_dictionary.md` for file descriptions and `docs/reproduction_notes.md` for additional details.
