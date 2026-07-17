@@ -1,0 +1,19 @@
+{
+  "description": "Final reproducibility package parameter pointers.",
+  "core_parameter_source": "code/osmotic_cell_dynamics/parameters.py",
+  "default_parameter_set": "bm",
+  "baseline_values_used_for_final_focused_sensitivity": {
+    "v_p_m_per_s": 5e-7,
+    "epsilon_a_0": 0.05,
+    "lambda_sf": 0.95,
+    "tau_s": 20.0,
+    "Pi_target_bar": 0.45,
+    "dt_s": 0.01,
+    "time_window_s": 5.0
+  },
+  "notes": [
+    "epsilon_a(0) is represented in the code by lambda_sf = 1 - epsilon_a(0).",
+    "The final focused hypotonic sensitivity/uncertainty analysis does not perturb rho_0 or gamma.",
+    "Poisson-ratio controls are stored separately from the focused sensitivity/uncertainty analysis."
+  ]
+}

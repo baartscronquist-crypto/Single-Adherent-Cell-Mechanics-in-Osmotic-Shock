@@ -1,0 +1,15 @@
+{
+  "description": "Processed grid files for the phase-diagram analysis.",
+  "input_directory": "data/processed_simulation/phase_diagram_grids",
+  "output": "outputs/figures/phase_diagram_combine.pdf",
+  "grid_files": [
+    "phase_dT_relative_grid.csv",
+    "phase_dT_absolute_grid.csv",
+    "phase_grid_conc.csv",
+    "phase_grid_lambda.csv",
+    "phase_grid_rR.csv",
+    "phase_grid_rho.csv",
+    "phase_dT_eta.csv",
+    "phase_dT_vstar.csv"
+  ]
+}

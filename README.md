@@ -1,112 +1,80 @@
 # Single Adherent Cell Mechanics in Osmotic Shock
 
-This repository contains the computational code, processed data, figure-generation scripts, and final revision outputs associated with the manuscript:
+This repository contains the minimal reproducibility package for the revised manuscript:
 
-> Kinematically-Dominated Regime Shapes Cell Traction Force Dynamics under Osmotic Shock
+**A mechano-osmotic feedback couples cell volume to the rate of cell deformation**
 
-The repository is organized to match the Data Availability statement in the current revised manuscript. Raw microscopy and traction-force datasets are not included here; they are available from the corresponding authors upon reasonable request. Processed experimental data used for model--experiment comparison are included where redistribution is appropriate.
+The package is intentionally limited to the code, processed data, parameter files, and final figure outputs that correspond to the current revised manuscript and Supplementary Information. Exploratory runs, intermediate files, internal logs, draft TeX files, and obsolete analyses are not included.
 
-## Repository contents
+## Repository Layout
 
 ```text
-dynamics/
-  Current Python model package used for the revised calculations.
+code/
+  osmotic_cell_dynamics/          Core Python model package.
+  run_dynamics_simulation.py      Command-line runner for a single simulation.
+  scripts/                        Lightweight reproduction scripts.
 
-python_repro_clean/
-  Snapshot of the local Python implementation and processed input data used for the final manuscript figures and supplementary controls.
+configs/
+  model_parameters.json
+  fig7_model_comparison.json
+  hypotonic_sensitivity_uncertainty.json
+  poisson_ratio_control.json
+  phase_diagram_config.json
 
-phase_diagrams/
-  Phase-diagram script and generated CSV/PNG outputs from the earlier public release.
+data/
+  processed_experimental/         Digitized or processed experimental traces used in the figures.
+  processed_simulation/           Processed simulation outputs used in main and SI figures.
+  sensitivity_uncertainty/        Final focused hypotonic sensitivity/uncertainty CSV files.
 
-temp_sensitivity_uncertainty_bj5_no_reject/
-  Base sensitivity/uncertainty runner used by the final logistic-protocol recalculation.
+outputs/
+  figures/                        Final reproduced figure panels.
+  tables/                         Final table snippets used for SI reporting.
 
-temp_sensitivity_uncertainty_logistic_protocol/
-  Final focused hypotonic sensitivity/uncertainty workflow and raw outputs.
-
-paper_reproducibility/
-  Final submission provenance package: TeX snapshots, figure-generation scripts, processed data, final cited figure files, and the final SI panels.
+docs/
+  data_dictionary.md
+  reproduction_notes.md
 ```
 
-## Python environment
+## Quick Start
 
-Install the minimal Python dependencies with:
+Create a Python environment with:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-The final sensitivity/uncertainty recalculation was run with Python and the packages listed in `requirements.txt`. The calculation uses the manuscript logistic osmotic-shock protocol:
+Reproduce the main processed-data figures from the included CSV files:
+
+```bash
+python code/scripts/reproduce_fig7_model_comparison.py
+python code/scripts/reproduce_hypotonic_sensitivity_uncertainty.py
+python code/scripts/reproduce_poisson_ratio_control.py
+python code/scripts/reproduce_dt_convergence.py
+python code/scripts/reproduce_phase_diagrams.py
+```
+
+The scripts write PDFs to `outputs/figures/` by default. The phase-diagram script replots the retained processed grid data; the final assembled phase-diagram PDF used in the submission is also retained in `outputs/figures/`.
+
+## Final Focused Sensitivity/Uncertainty Analysis
+
+The final Supplementary Information uses a focused hypotonic analysis with the manuscript logistic shock protocol:
 
 ```text
 S(t; tau) = 1 / (1 + exp[-12/tau * (t - tau/2)])
-Pi_out(t) = Pi0 + (Pi_target - Pi0) * S(t; tau)
+Pi_out(t) = Pi_0 + (Pi_target - Pi_0) * S(t; tau)
 ```
 
-## Final focused sensitivity/uncertainty run
+The final focused perturbation set is:
 
-The final Supplementary Information sensitivity/uncertainty panels correspond to:
+- `v_p`
+- `epsilon_a(0)` implemented through `lambda_sf = 1 - epsilon_a(0)`
+- shock duration `tau`
+- final osmotic fraction `Pi_target`
 
-```text
-temp_sensitivity_uncertainty_logistic_protocol/
-  bj5_hypotonic_logistic_tau15_25_window5_no_rho0_config.json
-  outputs/hypotonic_tau15_25_window5_no_rho0_dt001_n10_sens3_run2/
-```
+The final focused analysis excludes `rho_0`, `gamma`, `E_m`, and the Poisson-ratio controls. Poisson-ratio effects are provided separately in `data/processed_simulation/poisson_ratio_traction_control.csv`.
 
-The focused scan varies:
+## Notes on Scope
 
-```text
-v_p:                         2.5e-7, 5e-7, 1e-6
-epsilon_a(0):                0.01, 0.05, 0.09
-tau:                         15, 20, 25 s
-Pi_target_bar:               0.33, 0.45, 0.58
-dt:                          0.01 s
-uncertainty attempted sets:  10
-failed runs:                 0
-rejected runs:               0
-retained sets:               10
-```
+This repository matches the current revised manuscript and SI. Previous exploratory sensitivity folders and intermediate run records have been removed because they are not part of the current clean submission.
 
-Some metric quantiles in `uncertainty_summary.csv` use fewer than 10 finite values for individual metrics, as recorded in the `n` column of that file.
-
-The relative span used for the sensitivity ranking is:
-
-```text
-(max(metric across sampled values) - min(metric across sampled values)) / max(abs(reference_metric), 1e-12)
-```
-
-## Key provenance files
-
-```text
-paper_reproducibility/current_submission_tex/
-  manuscript_revised_clean.tex
-  supplement_revised_clean.tex
-  MANU_CLEAN_BJ_template.tex
-
-paper_reproducibility/final_submission_figures/
-  Figure files actually referenced by the current clean manuscript and SI.
-
-paper_reproducibility/processed_data/
-  Processed Fig. 7 model--experiment CSV files and SI control CSV files.
-
-paper_reproducibility/figure_generation/
-  Figure-generation scripts copied from the current final submission package.
-
-paper_reproducibility/sensitivity_uncertainty_final_panels/
-  Final PNG panels used in the Supplementary Information for the focused sensitivity and uncertainty analysis.
-```
-
-## Re-running the focused sensitivity/uncertainty workflow
-
-From the repository root:
-
-```bash
-python temp_sensitivity_uncertainty_logistic_protocol/run_logistic_hypotonic_no_rho0.py --config temp_sensitivity_uncertainty_logistic_protocol/bj5_hypotonic_logistic_tau15_25_window5_no_rho0_config.json
-```
-
-This command writes outputs under the directory specified in the JSON config. The committed CSV files are the outputs used for the current SI panels.
-
-## License
-
-The code is distributed under the MIT license. See `LICENSE`.
-
+See `docs/data_dictionary.md` for file descriptions and `docs/reproduction_notes.md` for additional details.

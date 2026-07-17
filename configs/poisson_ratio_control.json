@@ -1,0 +1,9 @@
+{
+  "description": "Processed Poisson-ratio control data used in the revised SI.",
+  "input": "data/processed_simulation/poisson_ratio_traction_control.csv",
+  "output": "outputs/figures/si_poisson_ratio_control.pdf",
+  "groups": {
+    "nu_m": "cortical Poisson ratio control for radius and cortical stress",
+    "nu_SF": "stress-fiber Poisson ratio control for traction and active strain"
+  }
+}

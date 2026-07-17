@@ -1,0 +1,14 @@
+{
+  "description": "Processed inputs and outputs for the Fig. 7b-c model-experiment comparison panels.",
+  "inputs": {
+    "fig7b_experiment": "data/processed_experimental/fig7b_liu_digitized.csv",
+    "fig7b_model": "data/processed_simulation/fig7b_solver_curves.csv",
+    "fig7c_experiment": "data/processed_experimental/fig7c_mcf10a_experiment.csv",
+    "fig7c_model": "data/processed_simulation/fig7c_solver_curves.csv"
+  },
+  "outputs": {
+    "fig7b": "outputs/figures/fig7b_edge_traction_liu.pdf",
+    "fig7c": "outputs/figures/fig7c_edge_traction_mcf10a.pdf"
+  },
+  "normalization": "Model columns are normalized to pre-shock traction. Experimental CSV values are stored as percent of pre-shock traction."
+}
